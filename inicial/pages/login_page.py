@@ -11,6 +11,8 @@ from playwright.sync_api import Page
 # TODO (taller): cuando crees pages/inventario_page.py, importa InventarioPage
 # y haz que iniciar_sesion() la devuelva.
 
+from pages.inventario_page import InventarioPage
+
 
 class LoginPage:
     def __init__(self, page: Page):
@@ -31,7 +33,8 @@ class LoginPage:
         que devuelva InventarioPage(self.page).
         """
         self._enviar(usuario, clave)
-        return self.page
+        # return self.page
+        return InventarioPage(self.page)
 
     def intentar_iniciar_sesion(self, usuario: str, clave: str) -> "LoginPage":
         """Camino de error: se queda en esta pantalla para revisar el mensaje."""
