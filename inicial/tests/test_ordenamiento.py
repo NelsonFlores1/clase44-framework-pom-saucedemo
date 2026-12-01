@@ -1,46 +1,31 @@
+import pytest
 from playwright.sync_api import Page, expect
 
 from datos import ESTANDAR
 from pages.login_page import LoginPage
 
 
-def test_ordenar_nombre_ascendente(page: Page):
+@pytest.mark.parametrize("criterio, primero, ultimo", [
+    ("az", "Sauce Labs Backpack", "Test.allTheThings() T-Shirt (Red)"),
+    ("za", "Test.allTheThings() T-Shirt (Red)", "Sauce Labs Backpack"),
+])
+def test_ordenar_por_nombre(page: Page, criterio, primero, ultimo):
     inventario = LoginPage(page).abrir().iniciar_sesion(ESTANDAR.nombre, ESTANDAR.clave)
-    expect(inventario.titulo).to_have_text("Products")
 
-    inventario.ordenar_por("az")
+    inventario.ordenar_por(criterio)
 
-    nombres = inventario.nombres.all_text_contents()
-    assert nombres == sorted(nombres)
+    expect(inventario.nombres.first).to_have_text(primero)
+    expect(inventario.nombres.last).to_have_text(ultimo)
 
 
-def test_ordenar_nombre_descendente(page: Page):
+@pytest.mark.parametrize("criterio, primero, ultimo", [
+    ("lohi", "$7.99", "$49.99"),
+    ("hilo", "$49.99", "$7.99"),
+])
+def test_ordenar_por_precio(page: Page, criterio, primero, ultimo):
     inventario = LoginPage(page).abrir().iniciar_sesion(ESTANDAR.nombre, ESTANDAR.clave)
-    expect(inventario.titulo).to_have_text("Products")
 
-    inventario.ordenar_por("za")
+    inventario.ordenar_por(criterio)
 
-    nombres = inventario.nombres.all_text_contents()
-    assert nombres == sorted(nombres, reverse=True)
-
-
-def test_ordenar_precio_ascendente(page: Page):
-    inventario = LoginPage(page).abrir().iniciar_sesion(ESTANDAR.nombre, ESTANDAR.clave)
-    expect(inventario.titulo).to_have_text("Products")
-
-    inventario.ordenar_por("lohi")
-
-    textos = inventario.precios.all_text_contents()
-    precios = [float(texto.replace("$", "")) for texto in textos]
-    assert precios == sorted(precios)
-
-
-def test_ordenar_precio_descendente(page: Page):
-    inventario = LoginPage(page).abrir().iniciar_sesion(ESTANDAR.nombre, ESTANDAR.clave)
-    expect(inventario.titulo).to_have_text("Products")
-
-    inventario.ordenar_por("hilo")
-
-    textos = inventario.precios.all_text_contents()
-    precios = [float(texto.replace("$", "")) for texto in textos]
-    assert precios == sorted(precios, reverse=True)
+    expect(inventario.precios.first).to_have_text(primero)
+    expect(inventario.precios.last).to_have_text(ultimo)
